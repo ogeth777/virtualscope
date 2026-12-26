@@ -15,7 +15,7 @@ export const virtualScopeHandler = {
   const headers={"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Strict-Transport-Security":"max-age=31536000; includeSubDomains; preload","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, HEAD, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Accept"};
   if(url.hostname==="www.virtualscope.lol")return Response.redirect("https://virtualscope.lol"+url.pathname+url.search,301);
   if(url.pathname==="/api/agent-analytics"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return agentAnalytics(env,ctx,headers,env);}
-  if(url.pathname==="/health")return Response.json({status:"ok",service:"VirtualScope Cloudflare Worker",version:"1.4.1"},{headers});
+  if(url.pathname==="/health")return Response.json({status:"ok",service:"VirtualScope Cloudflare Worker",version:"1.4.2"},{headers});
   
   if(url.pathname==="/mcp")return handleVirtualScopeMcp(request,env,ctx,headers,env);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Max-Age":"86400"}});
