@@ -68,7 +68,9 @@ export async function monitorWatchlist(args, ctx, headers) {
       priceUsd: readMetric(raw.priceUsd, "baseline.priceUsd"),
       marketCapUsd: readMetric(raw.marketCapUsd, "baseline.marketCapUsd"),
       volume24hUsd: readMetric(raw.volume24hUsd, "baseline.volume24hUsd"),
-      observedAt: typeof raw.observedAt === "string" ? raw.observedAt : null
+      observedAt: typeof raw.observedAt === "string" ? raw.observedAt : null,
+      status: typeof raw.status === "string" ? raw.status : null,
+      tokenAddress: typeof raw.tokenAddress === "string" ? raw.tokenAddress : null
     });
   }
 
@@ -112,6 +114,12 @@ export async function monitorWatchlist(args, ctx, headers) {
           metricAlert("market_cap", changes.marketCapPercent, thresholds.marketCapChangePercent),
           metricAlert("volume_24h", changes.volume24hPercent, thresholds.volumeChangePercent)
         ].filter(Boolean) : [];
+        if (baseline?.status && baseline.status !== String(token.status || "")) {
+          alerts.push({ metric: "status", previous: baseline.status, current: String(token.status || ""), message: "Project status changed since the supplied baseline." });
+        }
+        if (baseline && !baseline.tokenAddress && token.address) {
+          alerts.push({ metric: "token_launch", tokenAddress: token.address, message: "A token contract is now available for this project." });
+        }
         const snapshot = {
           id: token.id,
           uid: token.uid || null,
@@ -135,6 +143,8 @@ export async function monitorWatchlist(args, ctx, headers) {
           priceUsd: Number.isFinite(current.priceUsd) && current.priceUsd >= 0 ? current.priceUsd : null,
           marketCapUsd: Number.isFinite(current.marketCapUsd) && current.marketCapUsd >= 0 ? current.marketCapUsd : null,
           volume24hUsd: Number.isFinite(current.volume24hUsd) && current.volume24hUsd >= 0 ? current.volume24hUsd : null,
+          status: String(token.status || ""),
+          tokenAddress: token.address || null,
           observedAt: body.updatedAt || runAt
         };
         return { ...identity, status: "ok", token: snapshot, baselineAvailable: Boolean(baseline), baselineObservedAt: baseline?.observedAt || null, changes, alerts, baselineForNextRun };
