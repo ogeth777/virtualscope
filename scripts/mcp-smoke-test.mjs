@@ -94,4 +94,4 @@ await run("unknown tools return invalid-params", async () => {
   assert.equal(body.error.code, -32602);
 });
 
-console.log(`\\n${checks.length} MCP protocol checks passed against ${endpoint.origin}`);
+console.log(`\n${checks.length} MCP protocol checks passed against ${endpoint.origin}`);
