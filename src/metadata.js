@@ -93,7 +93,7 @@ export const VIRTUALSCOPE_AGENT_MANIFEST = {
  openapi:{url:"https://virtualscope.lol/openapi.json",version:"3.1.0"},
  pluginManifest:{url:"https://virtualscope.lol/mcp.json"},
  documentation:{agents:"https://virtualscope.lol/agents",llms:"https://virtualscope.lol/llms.txt",skill:"https://virtualscope.lol/SKILL.md"},
- restApi:{markets:"https://virtualscope.lol/api/markets",token:"https://virtualscope.lol/api/token",chart:"https://virtualscope.lol/api/chart",agentAnalytics:"https://virtualscope.lol/api/agent-analytics"},
+ restApi:{markets:"https://virtualscope.lol/api/markets",token:"https://virtualscope.lol/api/token",chart:"https://virtualscope.lol/api/chart",watchlist:"https://virtualscope.lol/api/watchlist",agentAnalytics:"https://virtualscope.lol/api/agent-analytics"},
  supportedChains:["BASE","SOLANA","ROBINHOOD"],
  access:"public-read-only",
  dataSources:["Virtuals Protocol API","Coinbase","Kraken","DexPaprika"]
