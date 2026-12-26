@@ -9,14 +9,16 @@ export async function getVirtualUsd(){
 const DEX_NETWORK={BASE:"base",SOLANA:"solana",ROBINHOOD:"robinhood"};
 const finiteOrNull=value=>{if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};
 
-async function getDexTokenMetrics(chain,address,env,ctx,cache,origin){
+async function getDexTokenMetrics(chain,address,env,ctx,cache,origin,useCache=true){
  const network=DEX_NETWORK[chain];
  if(!network||!address)return null;
  const normalized=chain==="SOLANA"?address:address.toLowerCase();
  const cacheKey=new Request(origin+"/__vs-cache/v1/dex-token?chain="+chain+"&address="+encodeURIComponent(normalized));
- const cached=await cache.match(cacheKey);
- if(cached){
-  try{return {...await cached.json(),coverage:"full"};}catch{}
+ if(useCache){
+  const cached=await cache.match(cacheKey);
+  if(cached){
+   try{return {...await cached.json(),coverage:"full"};}catch{}
+  }
  }
  try{
   const headers={accept:"application/json"};
@@ -44,8 +46,10 @@ async function getDexTokenMetrics(chain,address,env,ctx,cache,origin){
    price1h:finiteOrNull((periods["1h"]||{}).last_price_usd_change),
    price6h:finiteOrNull((periods["6h"]||{}).last_price_usd_change)
   };
-  const cachedResponse=Response.json(data,{headers:{"Cache-Control":"public, max-age=45"}});
-  ctx.waitUntil(cache.put(cacheKey,cachedResponse));
+  if(useCache){
+   const cachedResponse=Response.json(data,{headers:{"Cache-Control":"public, max-age=45"}});
+   ctx.waitUntil(cache.put(cacheKey,cachedResponse));
+  }
   return data;
  }catch{return null;}
 }
@@ -57,14 +61,6 @@ async function getDexBatchPrices(chain,addresses,env,ctx,cache,origin){
  if(!network||!apiKey||!addresses.length)return {prices:new Map(),success:false};
  const normalize=address=>chain==="SOLANA"?address:address.toLowerCase();
  const unique=[...new Set(addresses)].filter(Boolean);
- const cacheKey=new Request(origin+"/__vs-cache/v1/dex-batch-prices?chain="+chain+"&tokens="+encodeURIComponent(unique.join(",")));
- const cached=await cache.match(cacheKey);
- if(cached){
-  try{
-   const stored=await cached.json();
-   return {prices:new Map(Object.entries(stored)),success:true};
-  }catch{}
- }
  try{
   const tokens=unique.map(encodeURIComponent).join(",");
   const response=await fetch("https://api.dexpaprika.com/networks/"+network+"/multi/prices?tokens="+tokens,{
@@ -82,7 +78,6 @@ async function getDexBatchPrices(chain,addresses,env,ctx,cache,origin){
    const price=finiteOrNull(row?.price_usd);
    if(requested.has(key)&&price!==null&&price>0)prices[key]=price;
   }
-  ctx.waitUntil(cache.put(cacheKey,Response.json(prices,{headers:{"Cache-Control":"public, max-age=45"}})));
   return {prices:new Map(Object.entries(prices)),success:true};
  }catch{
   return {prices:new Map(),success:false};
@@ -112,13 +107,13 @@ export async function markets(url,ctx,commonHeaders,env={}){
    .filter(entry=>/^[a-zA-Z0-9]{20,64}$/.test(entry.address));
   const apiKey=typeof env.DEXPAPRIKA_API_KEY==="string"&&env.DEXPAPRIKA_API_KEY.trim().length>0;
   // Bound full lookups so a 100-token page stays below Workers Free subrequest limits.
-  const detailedLimit=apiKey?15:30;
+  const detailedLimit=apiKey?5:20;
   const detailedEntries=contractEntries.slice(0,detailedLimit);
   let cursor=0;
   const detailWorkers=Array.from({length:Math.min(5,detailedEntries.length)},async()=>{
    while(cursor<detailedEntries.length){
     const entry=detailedEntries[cursor++];
-    dexMetrics[entry.index]=await getDexTokenMetrics(chain,entry.address,env,ctx,cache,url.origin);
+    dexMetrics[entry.index]=await getDexTokenMetrics(chain,entry.address,env,ctx,cache,url.origin,false);
     dexLookupComplete[entry.index]=true;
    }
   });
@@ -132,7 +127,7 @@ export async function markets(url,ctx,commonHeaders,env={}){
    for(let i=0;i<remainingEntries.length;i+=10)batches.push(remainingEntries.slice(i,i+10));
    for(let offset=0;offset<batches.length;offset+=5){
     const wave=batches.slice(offset,offset+5);
-    const results=await Promise.all(wave.map(batch=>getDexBatchPrices(chain,batch.map(entry=>entry.address),env,ctx,cache,url.origin)));
+    const results=await Promise.all(wave.map(batch=>getDexBatchPrices(chain,batch.map(entry=>entry.address),env)));
     for(let i=0;i<wave.length;i++){
      const batch=wave[i],result=results[i];
      for(const entry of batch){
