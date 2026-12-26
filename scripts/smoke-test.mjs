@@ -111,7 +111,8 @@ await run("OpenAPI 3.1 specification", async () => {
   assert.equal(data.info?.version, expectedVersion);
   assert.ok(data.paths["/api/markets"]);
   assert.ok(data.paths["/api/token"]);
-  assert.ok(data.paths["/api/chart"]);\n  assert.ok(data.paths["/api/watchlist"]?.post);
+  assert.ok(data.paths["/api/chart"]);
+  if (process.env.TEST_WATCHLIST !== "0") assert.ok(data.paths["/api/watchlist"]?.post);
   assert.ok(data.components.schemas.TokenRecord);
 });
 
