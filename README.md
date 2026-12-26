@@ -98,6 +98,10 @@ The Worker name is `virtualscope`. The production custom domains are managed in 
 
 For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then use a reviewed deployment workflow. The included CI workflow does not deploy automatically.
 
+## MCP Registry metadata
+
+`server.json` describes the public remote MCP endpoint and links this source repository. Registry-published versions are immutable, so increment its `version` before publishing a metadata change. To publish the prepared metadata, open **Actions → Publish MCP Registry metadata → Run workflow** on `main` and enter `PUBLISH`. The workflow uses GitHub OIDC, pins and verifies the publisher binary, and does not run on ordinary pushes.
+
 ## Production endpoints
 
 - [Health](https://virtualscope.lol/health)

@@ -5,7 +5,8 @@
   "description": "Read-only market intelligence and MCP tools for Virtuals Protocol AI-agent projects.",
   "repository": {
     "url": "https://github.com/ogeth777/virtualscope",
-    "source": "github"
+    "source": "github",
+    "id": "1512364660"
   },
   "version": "1.3.1",
   "websiteUrl": "https://virtualscope.lol/agents",
