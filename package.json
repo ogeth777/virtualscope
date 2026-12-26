@@ -1,6 +1,6 @@
 {
   "name": "virtualscope",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": false,
   "type": "module",
   "description": "Read-only market intelligence, repeatable watchlist monitoring and MCP tools for Virtuals Protocol AI-agent projects.",
