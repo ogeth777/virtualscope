@@ -7,12 +7,12 @@ import {
   VIRTUALSCOPE_AGENT_MANIFEST,
 } from "./metadata.js";
 import { handleVirtualScopeMcp } from "./mcp.js";
-import { agentAnalytics, chart, markets } from "./services/index.js";
+import { agentAnalytics, chart, markets, monitorWatchlist } from "./services/index.js";
 
 export const virtualScopeHandler = {
  async fetch(request,env,ctx){
   const url=new URL(request.url);const canonicalUrl="https://virtualscope.lol"+(url.pathname==="/"?"":url.pathname);
-  const headers={"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Strict-Transport-Security":"max-age=31536000; includeSubDomains; preload","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, HEAD, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Accept"};
+  const headers={"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Strict-Transport-Security":"max-age=31536000; includeSubDomains; preload","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, HEAD, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Accept"};
   if(url.hostname==="www.virtualscope.lol")return Response.redirect("https://virtualscope.lol"+url.pathname+url.search,301);
   if(url.pathname==="/api/agent-analytics"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return agentAnalytics(env,ctx,headers);}
   if(url.pathname==="/health")return Response.json({status:"ok",service:"VirtualScope Cloudflare Worker",version:"1.4.0"},{headers});
@@ -61,6 +61,19 @@ if(url.pathname==="/sitemap-tokens.xml"){
 if(url.pathname==="/favicon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#08130f"/><path d="M12 43 23 14h8l10 29h-8l-2-7H21l-2 7zm11-14h6l-3-9zM43 14h8v29h-8z" fill="#54e0ad"/></svg>',{headers:{...headers,"Content-Type":"image/svg+xml","Cache-Control":"public, max-age=86400"}});
   if(url.pathname==="/api/markets"||url.pathname==="/api/token"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});if(url.pathname==="/api/token"&&Boolean(url.searchParams.get("address"))===Boolean(url.searchParams.get("uid")))return Response.json({error:"Provide exactly one identifier: address for a launched token or uid for any Virtuals project."},{status:400,headers});return markets(url,ctx,headers);}
   if(url.pathname==="/api/chart"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return chart(url,env,ctx,headers);}
+  if(url.pathname==="/api/watchlist"){
+   if(request.method!=="POST")return new Response("Method Not Allowed",{status:405,headers:{...headers,"Allow":"POST, OPTIONS"}});
+   const raw=await request.text();
+   if(raw.length>65536)return Response.json({error:"Watchlist request body exceeds 64 KiB."},{status:413,headers});
+   let payload;try{payload=JSON.parse(raw);}catch{return Response.json({error:"Request body must be valid JSON."},{status:400,headers});}
+   try{
+    const result=await monitorWatchlist(payload,ctx,headers);
+    return Response.json(result,{headers:{...headers,"Cache-Control":"no-store"}});
+   }catch(error){
+    const message=error instanceof Error?error.message:"Invalid watchlist request.";
+    return Response.json({error:message},{status:400,headers});
+   }
+  }
   if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method Not Allowed",{status:405,headers});
   let agentReadableHome="<main id=\"agent-readable-content\" class=\"agent-readable\">\n<p class=\"agent-eyebrow\">VirtualScope / agent access</p>\n<h1>VirtualScope — Virtuals Ecosystem Terminal</h1>\n<p>VirtualScope is a public, read-only market intelligence service for Virtuals Protocol AI agent tokens. Discover AI-agent projects, inspect token profiles, browse ranked market pages and request genuine historical price candles.</p>\n<section><h2>Connect an AI agent</h2><p>Connect an MCP-compatible client using Streamable HTTP:</p><pre>https://virtualscope.lol/mcp</pre><p>The endpoint is public and read-only. No VirtualScope account or API key is required.</p><p><a href=\"/agents\">Agent connection guide</a> · <a href=\"/SKILL.md\">Agent Skill</a> · <a href=\"/openapi.json\">OpenAPI 3.1</a> · <a href=\"/llms.txt\">LLM guide</a> · <a href=\"https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fvirtualscope&version=latest\">Official MCP Registry</a></p></section>\n<section><h2>Available MCP tools</h2><ul><li><code>search_agent_tokens</code> — search by name, ticker, category, role or description.</li><li><code>list_agent_tokens</code> — browse ranked market pages.</li><li><code>get_agent_token</code> — retrieve a token profile by chain and address.</li><li><code>get_agent_price_history</code> — retrieve genuine USD-denominated OHLCV for a token; provide both pool and token addresses.</li><li><code>get_market_snapshot</code> — inspect sampled market aggregates and rankings.</li><li><code>get_site_agent_activity</code> — inspect VirtualScope service readiness.</li><li><code>monitor_agent_watchlist</code> — re-check a saved list of projects and compare against a prior baseline supplied by the calling agent.</li></ul></section>\n<section><h2>Public REST API</h2><ul><li><a href=\"/api/markets?chain=BASE&amp;page=1\">Market data</a> — paginated agent-token records.</li><li><a href=\"/api/token?chain=BASE&amp;address=0xab964f7b7b6391bd6c4e8512eF00d01f255d9c0D\">Example token profile</a> — CONVO on Base.</li><li><a href=\"/api/chart?chain=BASE&amp;pool=0x3268d7eFA254E648Ffe968664E47Ca226E27CD04&amp;address=0xab964f7b7b6391bd6c4e8512eF00d01f255d9c0D&amp;range=7D\">Example historical chart data</a> — genuine 7-day USD-denominated CONVO candles from its selected pool.</li></ul></section>\n<section><h2>Networks and data</h2><p>Supported networks: Base, Solana and Robinhood Chain. Token and project records come from the Virtuals Protocol API. The VIRTUAL reference price uses Coinbase with Kraken fallback. Historical OHLCV data comes from DexPaprika. Market pages are paginated; a first-page sample is not the whole market. Historical coverage depends on the DexPaprika plan. Missing candle data is never invented or interpolated.</p></section>\n<section><h2>Explore VirtualScope</h2><ul><li><a href=\"/agents\">How to connect an AI agent</a></li><li><a href=\"/.well-known/virtualscope.json\">Machine-readable agent manifest</a></li><li><a href=\"/sitemap.xml\">XML sitemap</a></li><li><a href=\"/health\">Service health</a></li></ul></section>\n</main>";
   let pageTitle="VirtualScope — Virtuals Ecosystem Terminal";
