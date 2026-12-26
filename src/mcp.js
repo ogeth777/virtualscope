@@ -90,7 +90,7 @@ export async function handleVirtualScopeMcp(request,env,ctx,baseHeaders,env){
   } else if(toolName==="get_market_snapshot"){
    const chain=String(args.chain||"BASE").toUpperCase(),u=new URL("https://virtualscope.lol/api/markets");u.searchParams.set("chain",chain);u.searchParams.set("page","1");
    const res=await markets(u,ctx,baseHeaders,env),body=await res.json();if(!res.ok)throw new Error(JSON.stringify(body));
-   const tokens=body.tokens||[],sum=key=>tokens.reduce((n,t)=>n+(Number(t[key])||0),0),sortBy=key=>tokens.slice().sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0)).slice(0,5).map(t=>({name:t.name,symbol:t.symbol,address:t.address,value:t[key]}));
+   const tokens=body.tokens||[],sum=key=>tokens.reduce((n,t)=>n+(Number(t[key])||0),0),sortBy=key=>tokens.filter(t=>typeof t[key]==="number"&&Number.isFinite(t[key])&&t[key]>0).slice().sort((a,b)=>b[key]-a[key]).slice(0,5).map(t=>({name:t.name,symbol:t.symbol,address:t.address,value:t[key]}));
    data={chain,totalTokensInSource:body.total,sourcePage:body.page,sourcePageCount:body.pageCount,sampledTokens:tokens.length,aggregates:{marketCapSampled:sum("marketCap"),fdvSampled:sum("fdv"),volume24hSampled:sum("volume"),liquiditySampled:sum("liquidity")},top5ByVolume:sortBy("volume"),top5ByLiquidity:sortBy("liquidity"),top5Gainers:tokens.filter(t=>Number(t.change)>0).sort((a,b)=>b.change-a.change).slice(0,5).map(t=>({name:t.name,symbol:t.symbol,change24h:t.change})),source:body.source,updatedAt:body.updatedAt,note:"Aggregates and rankings are calculated from the sampled first page only; totalTokensInSource is the upstream full-market count."};
   } else if(toolName==="monitor_agent_watchlist"){
    data=await monitorWatchlist(args,ctx,baseHeaders,env);
