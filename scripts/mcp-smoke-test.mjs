@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 
 const endpoint = new URL("/mcp", process.env.VIRTUALSCOPE_BASE_URL || "https://virtualscope.lol");
-const release = "1.3.1";
+const release = process.env.EXPECTED_RELEASE_VERSION || "1.4.0";
+const expectedToolCount = Number(process.env.EXPECTED_MCP_TOOL_COUNT || "7");
+const testWatchlist = process.env.TEST_WATCHLIST !== "0";
+let sampleToken = null;
 const legacy = "2025-11-25";
 const current = "2026-07-28";
 const checks = [];
@@ -50,11 +53,11 @@ await run("legacy initialize reports release version", async () => {
   assert.equal(body.result.serverInfo.version, release);
 });
 
-await run("legacy tools/list exposes all six tools", async () => {
+await run("legacy tools/list exposes the expected tool catalogue", async () => {
   const { response, body } = await rpc("tools/list", {}, { version: legacy });
   assert.equal(response.status, 200);
   const names = body.result.tools.map((tool) => tool.name);
-  for (const name of ["search_agent_tokens","list_agent_tokens","get_agent_token","get_agent_price_history","get_market_snapshot","get_site_agent_activity"]) {
+  for (const name of ["search_agent_tokens","list_agent_tokens","get_agent_token","get_agent_price_history","get_market_snapshot","get_site_agent_activity", ...(expectedToolCount >= 7 ? ["monitor_agent_watchlist"] : [])]) {
     assert.ok(names.includes(name), `missing MCP tool: ${name}`);
   }
 });
@@ -70,7 +73,7 @@ await run("current tools/list returns complete tool catalogue", async () => {
   const { response, body } = await rpc("tools/list", { _meta: meta() }, { version: current });
   assert.equal(response.status, 200);
   assert.equal(body.result.resultType, "complete");
-  assert.equal(body.result.tools.length, 6);
+  assert.equal(body.result.tools.length, expectedToolCount);
 });
 
 await run("tools/call reaches the live market API", async () => {
@@ -84,7 +87,45 @@ await run("tools/call reaches the live market API", async () => {
   assert.equal(data.chain, "BASE");
   assert.ok(Array.isArray(data.tokens));
   assert.ok(data.tokens.length <= 1);
+  sampleToken = data.tokens[0] || null;
 });
+
+if (testWatchlist) {
+  await run("monitor_agent_watchlist compares a saved baseline and returns the next baseline", async () => {
+    assert.ok(sampleToken, "market API did not return a token for the watchlist test");
+    const identity = sampleToken.uid
+      ? { chain: sampleToken.chain, uid: sampleToken.uid }
+      : { chain: sampleToken.chain, address: sampleToken.address };
+    assert.ok(identity.uid || identity.address, "sample token has no stable UID or address");
+    const baseline = {
+      ...identity,
+      priceUsd: Number(sampleToken.price) > 0 ? Number(sampleToken.price) / 2 : 1,
+      marketCapUsd: Number(sampleToken.marketCap) > 0 ? Number(sampleToken.marketCap) / 2 : 1,
+      volume24hUsd: Number(sampleToken.volume) > 0 ? Number(sampleToken.volume) / 2 : 1,
+      observedAt: new Date(Date.now() - 60_000).toISOString(),
+    };
+    const { response, body } = await rpc("tools/call", {
+      _meta: meta(),
+      name: "monitor_agent_watchlist",
+      arguments: {
+        items: [identity],
+        baseline: [baseline],
+        thresholds: { priceChangePercent: 1, marketCapChangePercent: 1, volumeChangePercent: 1 },
+      },
+    }, { version: current, name: "monitor_agent_watchlist" });
+    assert.equal(response.status, 200);
+    assert.equal(body.result.isError, false);
+    const data = JSON.parse(body.result.content[0].text);
+    assert.equal(data.itemCount, 1);
+    assert.equal(data.successful, 1);
+    assert.equal(data.items[0].status, "ok");
+    assert.ok(data.items[0].changes);
+    assert.ok(data.items[0].alerts.length > 0);
+    assert.equal(data.baselineForNextRun.length, 1);
+    assert.equal(data.baselineForNextRun[0].chain, identity.chain);
+    assert.ok(data.baselineForNextRun[0].observedAt);
+  });
+}
 
 await run("unknown tools return invalid-params", async () => {
   const { response, body } = await rpc("tools/call", {
