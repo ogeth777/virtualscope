@@ -51,7 +51,7 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - Chart requests require both the pool address and target token contract address. The service checks pool metadata to select the correct base/quote side.
 - The protocol's `netVolume24h` value has no documented unit and must be treated as raw data, not USD.
 - Market pages are paginated. A first-page sample is not the whole market.
-- DEX requests are bounded per page: the first 15 launched contracts receive full metrics; remaining contracts receive batched verified spot prices when the DexPaprika key is configured. Those rows are marked `price_only`, and unavailable non-price metrics remain null. Without the key, further lookups are explicitly marked `deferred` rather than reported as unavailable.
+- DEX requests are bounded per page: the first 5 launched contracts receive full metrics; remaining contracts receive batched verified spot prices (up to 10 contracts per request) when the DexPaprika key is configured. Market-page DEX requests bypass per-token Cache API reads/writes; the page response itself remains cached. Without the key, the first 20 launched contracts receive full metrics and the remaining rows are explicitly deferred. Those rows are marked `price_only`, and unavailable non-price metrics remain null. Without the key, further lookups are explicitly marked `deferred` rather than reported as unavailable.
 - Missing chart candles are not fabricated or interpolated.
 - All public interfaces are read-only. No wallet connection, signing, trading, or transaction broadcast is required.
 
