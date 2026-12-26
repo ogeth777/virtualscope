@@ -55,7 +55,7 @@ async function getDexTokenMetrics(chain,address,env,ctx,cache,origin,useCache=tr
 }
 
 
-async function getDexBatchPrices(chain,addresses,env,ctx,cache,origin){
+async function getDexBatchPrices(chain,addresses,env){
  const network=DEX_NETWORK[chain];
  const apiKey=typeof env.DEXPAPRIKA_API_KEY==="string"?env.DEXPAPRIKA_API_KEY.trim():"";
  if(!network||!apiKey||!addresses.length)return {prices:new Map(),success:false};
@@ -106,7 +106,7 @@ export async function markets(url,ctx,commonHeaders,env={}){
   const contractEntries=raw.data.map((token,index)=>({index,address:String(token.tokenAddress||"").trim()}))
    .filter(entry=>/^[a-zA-Z0-9]{20,64}$/.test(entry.address));
   const apiKey=typeof env.DEXPAPRIKA_API_KEY==="string"&&env.DEXPAPRIKA_API_KEY.trim().length>0;
-  // Bound full lookups so a 100-token page stays below Workers Free subrequest limits.
+  // Bound full lookups and avoid per-token Cache API calls on a 100-token page; page-level caching remains enabled.
   const detailedLimit=apiKey?5:20;
   const detailedEntries=contractEntries.slice(0,detailedLimit);
   let cursor=0;
