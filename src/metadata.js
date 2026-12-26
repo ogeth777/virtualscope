@@ -43,7 +43,7 @@ export const VIRTUALSCOPE_LLMS = [
  "- Agent skill: https://virtualscope.lol/SKILL.md",
  "- Machine-readable manifest: https://virtualscope.lol/.well-known/virtualscope.json",
  "- OpenAI Agent Plugins connection manifest: https://virtualscope.lol/mcp.json",
- " - Repeat-use workflow: call monitor_agent_watchlist with the same project UIDs or addresses, save baselineForNextRun from the response, and pass that baseline on the next call for change detection and threshold alerts.",
+ "- Repeat-use workflow: call monitor_agent_watchlist with the same project UIDs or addresses, save baselineForNextRun from the response, and pass that baseline on the next call for change detection and threshold alerts.",
  "",
  "## REST API",
  "- GET https://virtualscope.lol/api/markets?chain=BASE&page=1 — ranked market page, up to 100 records.",
