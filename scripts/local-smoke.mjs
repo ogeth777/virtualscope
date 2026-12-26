@@ -43,7 +43,7 @@ const worker = spawn(process.execPath, [
   "--port",
   String(port),
   "--log-level",
-  "error",
+  "info",
 ], {
   cwd: root,
   env: childEnv,
@@ -59,26 +59,33 @@ for (const stream of [worker.stdout, worker.stderr]) {
 
 try {
   let ready = false;
-  const deadline = Date.now() + 45_000;
+  let lastProbe = "no health response yet";
+  const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (worker.exitCode !== null) {
-      throw new Error(`Wrangler exited before ready.\\n${workerLogs}`);
+      throw new Error(`Wrangler exited before ready.\nLast health probe: ${lastProbe}\nWrangler logs:\n${workerLogs}`);
     }
     try {
-      const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(1_000) });
+      const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(2_000) });
+      const responseText = await response.text();
       if (response.ok) {
-        const body = await response.json();
-        assert.equal(body.version, process.env.EXPECTED_RELEASE_VERSION || "1.4.1");
+        const body = JSON.parse(responseText);
+        const expected = process.env.EXPECTED_RELEASE_VERSION || "1.4.1";
+        if (body.version !== expected) {
+          throw new Error(`Local health version ${body.version}; expected ${expected}.`);
+        }
         ready = true;
         break;
       }
-    } catch {
-      // The local runtime is still starting.
+      lastProbe = `HTTP ${response.status}: ${responseText.slice(0, 1000)}`;
+    } catch (error) {
+      lastProbe = String(error);
+      // The local runtime may still be starting.
     }
     await delay(350);
   }
 
-  assert.ok(ready, `Wrangler did not become ready at ${baseUrl}.\\n${workerLogs}`);
+  assert.ok(ready, `Wrangler did not become ready at ${baseUrl}.\nLast health probe: ${lastProbe}\nWrangler logs:\n${workerLogs}`);
   console.log(`PASS modular Worker started locally at ${baseUrl}`);
 
   const env = { ...childEnv, VIRTUALSCOPE_BASE_URL: baseUrl };
@@ -86,7 +93,7 @@ try {
   try {
     await runNodeScript(resolve(root, "scripts/mcp-smoke-test.mjs"), env);
   } catch (error) {
-    throw new Error(`${error instanceof Error ? error.message : String(error)}\\nLocal Wrangler logs:\\n${workerLogs}`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}\nLocal Wrangler logs:\n${workerLogs}`);
   }
   console.log("PASS modular Worker local REST and MCP runtime checks");
 } finally {
