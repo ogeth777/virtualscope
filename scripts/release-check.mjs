@@ -24,7 +24,7 @@ const checks = [
   ["MCP serverInfo in metadata", metadata.includes(`version:"${version}"`)],
   ["OpenAPI version in metadata", metadata.includes(`version:"${version}",description:`)],
   ["health endpoint version", handler.includes(`VirtualScope Cloudflare Worker",version:"${version}"`)],
-  ["SKILL.md version", metadata.includes("version: " + version + "\\\\n---")],
+  ["SKILL.md version", metadata.includes("version: " + version + String.fromCharCode(92) + "n---")],
   ["production bundle version", bundle.includes(`version:"${version}"`)],
   ["source entrypoint adapter import", entry.includes('from "@d3-inc/d3-dna-cloudflare-adapter"')],
   ["Wrangler source entrypoint", wrangler.includes('main = "src/index.js"')],
