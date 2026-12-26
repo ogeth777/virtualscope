@@ -43,7 +43,8 @@ await run("homepage", async () => {
 await run("agent guide", async () => {
   const { response } = await request("/agents", "text/html");
   const html = await response.text();
-  assert.match(html, /https:\/\/virtualscope\.lol\/mcp/);\n  assert.match(html, /monitor_agent_watchlist/);
+  assert.match(html, /https:\/\/virtualscope\.lol\/mcp/);
+  assert.match(html, /monitor_agent_watchlist/);
 });
 
 await run("agent skill", async () => {
