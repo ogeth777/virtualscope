@@ -126,7 +126,8 @@ if (testWatchlist) {
     assert.ok(data.items[0].alerts.some((alert) => alert.metric === "status"));
     assert.equal(data.baselineForNextRun.length, 1);
     assert.equal(data.baselineForNextRun[0].chain, identity.chain);
-    assert.ok(data.baselineForNextRun[0].observedAt);\n    assert.ok(Object.hasOwn(data.baselineForNextRun[0], "tokenAddress"));
+    assert.ok(data.baselineForNextRun[0].observedAt);
+    assert.ok(Object.hasOwn(data.baselineForNextRun[0], "tokenAddress"));
   });
 }
 
