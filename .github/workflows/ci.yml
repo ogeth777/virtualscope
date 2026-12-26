@@ -34,6 +34,12 @@ jobs:
       - name: Verify release version consistency
         run: npm run release:check
       - name: Smoke-test production endpoints
+        env:
+          EXPECTED_RELEASE_VERSION: "1.3.1"
         run: npm run smoke
       - name: Test MCP protocol and tool calls
+        env:
+          EXPECTED_RELEASE_VERSION: "1.3.1"
+          EXPECTED_MCP_TOOL_COUNT: "6"
+          TEST_WATCHLIST: "0"
         run: npm run smoke:mcp
