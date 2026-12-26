@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 const endpoint = new URL("/mcp", process.env.VIRTUALSCOPE_BASE_URL || "https://virtualscope.lol");
-const release = process.env.EXPECTED_RELEASE_VERSION || "1.4.1";
+const release = process.env.EXPECTED_RELEASE_VERSION || "1.4.2";
 const expectedToolCount = Number(process.env.EXPECTED_MCP_TOOL_COUNT || "7");
 const testWatchlist = process.env.TEST_WATCHLIST !== "0";
 let sampleToken = null;
