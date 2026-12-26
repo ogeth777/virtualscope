@@ -108,10 +108,10 @@ jobs:
           }
           console.log("Cloudflare accepted the verified VirtualScope module bundle. Script settings, domains and secret bindings were not included in this content-only upload.");
           NODE
-      - name: Verify deployed 1.4.1 endpoints and watchlist flows
+      - name: Verify deployed 1.4.2 endpoints and watchlist flows
         if: steps.credentials.outputs.available == 'true'
         env:
-          EXPECTED_RELEASE_VERSION: "1.4.1"
+          EXPECTED_RELEASE_VERSION: "1.4.2"
           EXPECTED_MCP_TOOL_COUNT: "7"
         run: |
           npm run smoke

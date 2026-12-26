@@ -1,6 +1,6 @@
 {
   "name": "virtualscope",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": false,
   "type": "module",
   "description": "Read-only market intelligence, repeatable watchlist monitoring and MCP tools for Virtuals Protocol AI-agent projects.",
@@ -25,6 +25,7 @@
     "@d3-inc/d3-dna-cloudflare-adapter": "0.13.0"
   },
   "devDependencies": {
-    "wrangler": "4.177.0"
+    "wrangler": "4.177.0",
+    "esbuild": "0.25.5"
   }
 }

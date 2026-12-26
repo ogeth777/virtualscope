@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const baseUrl = (process.env.VIRTUALSCOPE_BASE_URL || "https://virtualscope.lol").replace(/\/$/, "");
 const timeoutMs = 20_000;
-const expectedVersion = process.env.EXPECTED_RELEASE_VERSION || "1.4.1";
+const expectedVersion = process.env.EXPECTED_RELEASE_VERSION || "1.4.2";
 
 async function request(path, expectedType) {
   const response = await fetch(new URL(path, baseUrl), {

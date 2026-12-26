@@ -70,7 +70,7 @@ try {
       const responseText = await response.text();
       if (response.ok) {
         const body = JSON.parse(responseText);
-        const expected = process.env.EXPECTED_RELEASE_VERSION || "1.4.1";
+        const expected = process.env.EXPECTED_RELEASE_VERSION || "1.4.2";
         if (body.version !== expected) {
           throw new Error(`Local health version ${body.version}; expected ${expected}.`);
         }
