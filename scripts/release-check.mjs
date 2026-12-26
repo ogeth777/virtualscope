@@ -11,7 +11,7 @@ const pkg = JSON.parse(pkgText);
 const registry = JSON.parse(registryText);
 const version = pkg.version;
 
-assert.match(version, /^\\d+\\.\\d+\\.\\d+$/, "package.json must contain a semantic version");
+assert.match(version, /^\d+\.\d+\.\d+$/, "package.json must contain a semantic version");
 assert.equal(registry.version, version, "server.json must match package.json");
 
 const requiredMarkers = [
