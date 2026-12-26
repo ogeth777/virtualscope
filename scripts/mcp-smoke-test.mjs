@@ -102,7 +102,7 @@ if (testWatchlist) {
       priceUsd: Number(sampleToken.price) > 0 ? Number(sampleToken.price) / 2 : 1,
       marketCapUsd: Number(sampleToken.marketCap) > 0 ? Number(sampleToken.marketCap) / 2 : 1,
       volume24hUsd: Number(sampleToken.volume) > 0 ? Number(sampleToken.volume) / 2 : 1,
-      observedAt: new Date(Date.now() - 60_000).toISOString(),
+      status: "CI_PREVIOUS_STATUS",\n      tokenAddress: null,\n      observedAt: new Date(Date.now() - 60_000).toISOString(),
     };
     const { response, body } = await rpc("tools/call", {
       _meta: meta(),
@@ -120,10 +120,10 @@ if (testWatchlist) {
     assert.equal(data.successful, 1);
     assert.equal(data.items[0].status, "ok");
     assert.ok(data.items[0].changes);
-    assert.ok(data.items[0].alerts.length > 0);
+    assert.ok(data.items[0].alerts.length > 0);\n    assert.ok(data.items[0].alerts.some((alert) => alert.metric === "status"));
     assert.equal(data.baselineForNextRun.length, 1);
     assert.equal(data.baselineForNextRun[0].chain, identity.chain);
-    assert.ok(data.baselineForNextRun[0].observedAt);
+    assert.ok(data.baselineForNextRun[0].observedAt);\n    assert.ok(Object.hasOwn(data.baselineForNextRun[0], "tokenAddress"));
   });
 }
 
