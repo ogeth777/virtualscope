@@ -6,7 +6,7 @@ import {
 } from "./metadata.js";
 import { agentAnalytics, chart, markets, monitorWatchlist } from "./services/index.js";
 
-export async function handleVirtualScopeMcp(request,env,ctx,baseHeaders,env){
+export async function handleVirtualScopeMcp(request,env,ctx,baseHeaders){
  const cors={...baseHeaders,"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name","Access-Control-Max-Age":"86400"};
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  if(request.method!=="POST")return new Response("Method Not Allowed",{status:405,headers:{...cors,"Allow":"POST, OPTIONS"}});
