@@ -14,10 +14,10 @@ export const virtualScopeHandler = {
   const url=new URL(request.url);const canonicalUrl="https://virtualscope.lol"+(url.pathname==="/"?"":url.pathname);
   const headers={"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Strict-Transport-Security":"max-age=31536000; includeSubDomains; preload","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, HEAD, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Accept"};
   if(url.hostname==="www.virtualscope.lol")return Response.redirect("https://virtualscope.lol"+url.pathname+url.search,301);
-  if(url.pathname==="/api/agent-analytics"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return agentAnalytics(env,ctx,headers);}
-  if(url.pathname==="/health")return Response.json({status:"ok",service:"VirtualScope Cloudflare Worker",version:"1.4.0"},{headers});
+  if(url.pathname==="/api/agent-analytics"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return agentAnalytics(env,ctx,headers,env);}
+  if(url.pathname==="/health")return Response.json({status:"ok",service:"VirtualScope Cloudflare Worker",version:"1.4.1"},{headers});
   
-  if(url.pathname==="/mcp")return handleVirtualScopeMcp(request,env,ctx,headers);
+  if(url.pathname==="/mcp")return handleVirtualScopeMcp(request,env,ctx,headers,env);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Max-Age":"86400"}});
   if(url.pathname==="/SKILL.md")return new Response(VIRTUALSCOPE_SKILL,{headers:{...headers,"Content-Type":"text/markdown; charset=utf-8","Cache-Control":"public, max-age=300"}});
   if(url.pathname==="/llms.txt")return new Response(VIRTUALSCOPE_LLMS,{headers:{...headers,"Content-Type":"text/plain; charset=utf-8","Cache-Control":"public, max-age=300"}});
@@ -35,7 +35,7 @@ export const virtualScopeHandler = {
  const chains=["BASE","SOLANA","ROBINHOOD"];
  const counts=await Promise.all(chains.map(async chain=>{
   const u=new URL(url.origin+"/api/markets");u.searchParams.set("chain",chain);u.searchParams.set("page","1");
-  const response=await markets(u,ctx,headers);if(!response.ok)return {chain,pages:0};
+  const response=await markets(u,ctx,headers,env);if(!response.ok)return {chain,pages:0};
   const body=await response.json();return {chain,pages:Math.max(1,Number(body.pageCount)||1)};
  }));
  const locations=["https://virtualscope.lol/sitemap-static.xml",...counts.flatMap(item=>Array.from({length:item.pages},(_,i)=>"https://virtualscope.lol/sitemap-tokens.xml?chain="+item.chain+"&page="+(i+1)))];
@@ -51,7 +51,7 @@ if(url.pathname==="/sitemap-tokens.xml"){
  const chain=(url.searchParams.get("chain")||"BASE").toUpperCase(),page=Math.max(1,Math.min(871,Math.floor(Number(url.searchParams.get("page")||1))));
  if(!["BASE","SOLANA","ROBINHOOD"].includes(chain))return new Response("Unsupported chain",{status:400,headers});
  const u=new URL(url.origin+"/api/markets");u.searchParams.set("chain",chain);u.searchParams.set("page",String(page));
- const response=await markets(u,ctx,headers);
+ const response=await markets(u,ctx,headers,env);
  if(!response.ok)return Response.json({error:"Unable to load source token page for sitemap."},{status:502,headers});
  const body=await response.json();
  const entries=(body.tokens||[]).filter(t=>typeof t.id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(t.id)).map(t=>"<url><loc>https://virtualscope.lol/agent/"+chain.toLowerCase()+"/"+encodeURIComponent(t.id)+"</loc></url>").join("");
@@ -59,15 +59,15 @@ if(url.pathname==="/sitemap-tokens.xml"){
  return new Response(xml,{headers:{...headers,"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=3600"}});
 }
 if(url.pathname==="/favicon.svg")return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#08130f"/><path d="M12 43 23 14h8l10 29h-8l-2-7H21l-2 7zm11-14h6l-3-9zM43 14h8v29h-8z" fill="#54e0ad"/></svg>',{headers:{...headers,"Content-Type":"image/svg+xml","Cache-Control":"public, max-age=86400"}});
-  if(url.pathname==="/api/markets"||url.pathname==="/api/token"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});if(url.pathname==="/api/token"&&Boolean(url.searchParams.get("address"))===Boolean(url.searchParams.get("uid")))return Response.json({error:"Provide exactly one identifier: address for a launched token or uid for any Virtuals project."},{status:400,headers});return markets(url,ctx,headers);}
-  if(url.pathname==="/api/chart"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return chart(url,env,ctx,headers);}
+  if(url.pathname==="/api/markets"||url.pathname==="/api/token"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});if(url.pathname==="/api/token"&&Boolean(url.searchParams.get("address"))===Boolean(url.searchParams.get("uid")))return Response.json({error:"Provide exactly one identifier: address for a launched token or uid for any Virtuals project."},{status:400,headers});return markets(url,ctx,headers,env);}
+  if(url.pathname==="/api/chart"){if(request.method!=="GET")return new Response("Method Not Allowed",{status:405,headers});return chart(url,env,ctx,headers,env);}
   if(url.pathname==="/api/watchlist"){
    if(request.method!=="POST")return new Response("Method Not Allowed",{status:405,headers:{...headers,"Allow":"POST, OPTIONS"}});
    const raw=await request.text();
    if(raw.length>65536)return Response.json({error:"Watchlist request body exceeds 64 KiB."},{status:413,headers});
    let payload;try{payload=JSON.parse(raw);}catch{return Response.json({error:"Request body must be valid JSON."},{status:400,headers});}
    try{
-    const result=await monitorWatchlist(payload,ctx,headers);
+    const result=await monitorWatchlist(payload,ctx,headers,env);
     return Response.json(result,{headers:{...headers,"Cache-Control":"no-store"}});
    }catch(error){
     const message=error instanceof Error?error.message:"Invalid watchlist request.";
@@ -92,7 +92,7 @@ if(url.pathname==="/favicon.svg")return new Response('<svg xmlns="http://www.w3.
    if(["BASE","SOLANA","ROBINHOOD"].includes(profileChain)&&validIdentifier){
     const queryKey=profileKind==="token"?"address":"uid";
     const profileUrl=new URL(url.origin+"/api/token");profileUrl.searchParams.set("chain",profileChain);profileUrl.searchParams.set(queryKey,identifier);
-    const profileResponse=await markets(profileUrl,ctx,headers);
+    const profileResponse=await markets(profileUrl,ctx,headers,env);
     if(profileResponse.ok){
      const profileBody=await profileResponse.json(),token=profileBody.tokens?.[0];
      if(token){
