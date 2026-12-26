@@ -1,6 +1,7 @@
 import {
   VIRTUALSCOPE_PROTOCOL_VERSION,
   VIRTUALSCOPE_SERVER_INFO,
+  VIRTUALSCOPE_INSTRUCTIONS,
   VIRTUALSCOPE_MCP_TOOLS,
 } from "./metadata.js";
 import { agentAnalytics, chart, markets } from "./services/index.js";
