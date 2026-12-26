@@ -26,7 +26,7 @@ Tools:
 - `get_agent_token` — read a project by stable UID or a launched token by contract address.
 - `get_agent_price_history` — retrieve genuine USD-denominated OHLCV candles.
 - `get_market_snapshot` — inspect sampled market aggregates and rankings.
-- `monitor_agent_watchlist` — re-check up to 20 saved projects, compare with a caller-supplied prior snapshot, and return threshold alerts.
+- `monitor_agent_watchlist` — re-check up to 20 saved projects, compare with a caller-supplied prior snapshot, and flag threshold crossings, project-status transitions, and newly launched token contracts.
 - `get_site_agent_activity` — inspect service readiness.
 
 ### REST
