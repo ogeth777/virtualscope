@@ -43,14 +43,14 @@ await run("homepage", async () => {
 await run("agent guide", async () => {
   const { response } = await request("/agents", "text/html");
   const html = await response.text();
-  assert.match(html, /https:\/\/virtualscope\.lol\/mcp/);
+  assert.match(html, /https:\/\/virtualscope\.lol\/mcp/);\n  assert.match(html, /monitor_agent_watchlist/);
 });
 
 await run("agent skill", async () => {
   const { response } = await request("/SKILL.md", "text/markdown");
   const text = await response.text();
   assert.match(text, /name: virtualscope/);
-  assert.match(text, /^version: 1\.3\.1$/m);
+  assert.ok(text.includes(`version: ${expectedVersion}\\n---`));
 });
 
 await run("LLM guide", async () => {
