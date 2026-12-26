@@ -7,7 +7,7 @@ export async function getVirtualUsd(){
 }
 
 const DEX_NETWORK={BASE:"base",SOLANA:"solana",ROBINHOOD:"robinhood"};
-const finiteOrNull=value=>{const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};
+const finiteOrNull=value=>{if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;};
 
 async function getDexTokenMetrics(chain,address,env,ctx,cache,origin){
  const network=DEX_NETWORK[chain];
