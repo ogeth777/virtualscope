@@ -54,8 +54,14 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 
 ## Repository layout
 
-- `worker.js` — exact bundled entrypoint currently deployed to Cloudflare Workers.
-- `wrangler.toml` — Worker identity and compatibility configuration.
+- `src/index.js` — maintained Worker entrypoint; wraps the application with the Cloudflare adapter.
+- `src/handler.js` — HTTP routing and HTML responses.
+- `src/mcp.js` — MCP JSON-RPC and tool handling.
+- `src/metadata.js` — OpenAPI, MCP tool definitions and agent documentation.
+- `src/ui.js` — browser application source and styles.
+- `src/services/` — market, chart and supporting data services.
+- `worker.js` — exact `1.3.1` production bundle snapshot retained for deployment comparison.
+- `wrangler.toml` — Worker build, compatibility and observability configuration.
 - `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
 - `scripts/mcp-smoke-test.mjs` — live MCP initialization, discovery, and tool-call checks.
 - `scripts/release-check.mjs` — local package, Registry, API, health, and skill version consistency.
@@ -63,15 +69,16 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - `server.json` — official MCP Registry metadata.
 - `.github/workflows/publish-mcp.yml` — manually approved, OIDC-based MCP Registry publishing.
 
-The deployed bundle includes its runtime dependencies. No bundling step is required to run `wrangler deploy`.
+`src/index.js` is the source entrypoint. Wrangler bundles the modular source and the pinned npm dependencies for Cloudflare Workers. `worker.js` is retained as a read-only snapshot of the `1.3.1` production bundle; it is not the build entrypoint.
 
 ## Local development
 
-Requirements: Node.js 20+ and a Cloudflare account with permission to deploy the `virtualscope` Worker.
+Requirements: Node.js 22.19+ and npm. A Cloudflare account with permission to deploy the `virtualscope` Worker is required only for deployment.
 
 ```bash
 npm install
 npm run check
+npm run build
 npm run release:check
 npm run smoke
 npm run smoke:mcp
@@ -92,13 +99,13 @@ npx wrangler secret put DEXPAPRIKA_API_KEY
 
 ## Deployment
 
-Review the code and configuration before deploying to production:
+`npm run build` verifies the complete source bundle without deploying. Review the build output and configuration before a production deployment:
 
 ```bash
 npm run deploy
 ```
 
-The Worker name is `virtualscope`. The production custom domains are managed in Cloudflare and should remain attached to that Worker.
+The Worker name is `virtualscope`. The production custom domains are managed in Cloudflare and must remain attached to that Worker. Keep the existing secret bindings configured in the Cloudflare dashboard.
 
 For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then use a reviewed deployment workflow. The included CI workflow does not deploy automatically.
 

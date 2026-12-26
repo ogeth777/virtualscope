@@ -1,8 +1,24 @@
 name = "virtualscope"
-main = "worker.js"
+main = "src/index.js"
 compatibility_date = "2026-12-25"
 workers_dev = true
 preview_urls = false
 
-# The production custom domains (virtualscope.lol and www.virtualscope.lol)
-# are managed in the Cloudflare dashboard and remain attached to this Worker.
+# Production custom domains remain managed by Cloudflare.
+# Do not add a different route or custom-domain binding here.
+
+[observability]
+enabled = true
+head_sampling_rate = 1.0
+redact_query_string = false
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1.0
+persist = true
