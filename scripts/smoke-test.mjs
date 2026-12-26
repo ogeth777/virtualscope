@@ -49,7 +49,7 @@ await run("agent skill", async () => {
   const { response } = await request("/SKILL.md", "text/markdown");
   const text = await response.text();
   assert.match(text, /name: virtualscope/);
-  assert.match(text, /^version: 1\\.3\\.1$/m);
+  assert.match(text, /^version: 1\.3\.1$/m);
 });
 
 await run("LLM guide", async () => {
