@@ -17,7 +17,8 @@ function normalizeIdentity(item, label) {
 }
 
 function identityKey(item) {
-  return item.chain + ":" + (item.address ? "address:" + item.address.toLowerCase() : "uid:" + item.uid.toLowerCase());
+  const address = item.address ? (item.chain === "SOLANA" ? item.address : item.address.toLowerCase()) : null;
+  return item.chain + ":" + (address ? "address:" + address : "uid:" + item.uid.toLowerCase());
 }
 
 function readMetric(value, label) {
