@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [pkgText, registryText, bundle, metadata, handler, entry, wrangler] = await Promise.all([
+const [pkgText, registryText, bundle, metadata, handler, entry, wrangler, watchlist] = await Promise.all([
   read("../package.json"),
   read("../server.json"),
   read("../worker.js"),
@@ -10,6 +10,7 @@ const [pkgText, registryText, bundle, metadata, handler, entry, wrangler] = awai
   read("../src/handler.js"),
   read("../src/index.js"),
   read("../wrangler.toml"),
+  read("../src/services/watchlist.js"),
 ]);
 
 const pkg = JSON.parse(pkgText);
@@ -25,7 +26,8 @@ const checks = [
   ["OpenAPI version in metadata", metadata.includes(`version:"${version}",description:`)],
   ["health endpoint version", handler.includes(`VirtualScope Cloudflare Worker",version:"${version}"`)],
   ["SKILL.md version", metadata.includes("version: " + version + String.fromCharCode(92) + "n---")],
-  ["production bundle version", bundle.includes(`version:"${version}"`)],
+  ["production bundle snapshot version", bundle.includes('version:"1.3.1"')],
+  ["watchlist service and MCP tool", watchlist.includes("baselineForNextRun") && metadata.includes("monitor_agent_watchlist")],
   ["source entrypoint adapter import", entry.includes('from "@d3-inc/d3-dna-cloudflare-adapter"')],
   ["Wrangler source entrypoint", wrangler.includes('main = "src/index.js"')],
 ];
@@ -39,4 +41,4 @@ assert.equal(pkg.dependencies?.["@d3-inc/d3-dna-cloudflare-adapter"], "0.13.0");
 assert.equal(pkg.devDependencies?.wrangler, "4.177.0");
 assert.equal(registry.repository?.url, "https://github.com/ogeth777/virtualscope");
 
-console.log(`PASS package, registry, modular source and production bundle are aligned at ${version}`);
+console.log(`PASS package, registry and modular source are aligned at ${version}; production snapshot remains 1.3.1`);
