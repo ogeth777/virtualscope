@@ -51,6 +51,7 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - Chart requests require both the pool address and target token contract address. The service checks pool metadata to select the correct base/quote side.
 - The protocol's `netVolume24h` value has no documented unit and must be treated as raw data, not USD.
 - Market pages are paginated. A first-page sample is not the whole market.
+- DEX requests are bounded per page: the first 15 launched contracts receive full metrics; remaining contracts receive batched verified spot prices when the DexPaprika key is configured. Those rows are marked `price_only`, and unavailable non-price metrics remain null. Without the key, further lookups are explicitly marked `deferred` rather than reported as unavailable.
 - Missing chart candles are not fabricated or interpolated.
 - All public interfaces are read-only. No wallet connection, signing, trading, or transaction broadcast is required.
 
@@ -111,7 +112,7 @@ The calling agent is responsible for retaining the project list and baseline, an
 - `src/metadata.js` — OpenAPI, MCP tool definitions and agent documentation.
 - `src/ui.js` — browser application source and styles.
 - `src/services/` — market, chart and supporting data services.
-- `worker.js` — exact `1.3.1` production bundle snapshot retained for deployment comparison; the modular source is now `1.4.0` and awaits the production cutover.
+- `worker.js` — historical `1.3.1` bundle snapshot kept for comparison only; production runs the modular `src/index.js` build at release `1.4.1`.
 - `wrangler.toml` — Worker build, compatibility and observability configuration.
 - `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
 - `scripts/mcp-smoke-test.mjs` — MCP initialization, discovery, and tool-call checks.

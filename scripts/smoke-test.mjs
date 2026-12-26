@@ -119,6 +119,7 @@ await run("OpenAPI 3.1 specification", async () => {
   if (process.env.TEST_MARKET_DATA !== "0") {
     assert.deepEqual(data.components.schemas.TokenRecord.properties.price.type, ["number", "null"]);
     assert.ok(data.components.schemas.TokenRecord.properties.marketDataStatus);
+    assert.ok(data.components.schemas.TokenRecord.properties.marketDataCoverage);
   }
 });
 
@@ -135,9 +136,11 @@ for (const chain of ["BASE", "SOLANA", "ROBINHOOD"]) {
     assert.equal(data.chain, chain);
     assert.ok(Array.isArray(data.tokens), "tokens must be an array");
     if (process.env.TEST_MARKET_DATA !== "0") {
-      assert.ok(data.tokens.every((token) => ["onchain", "prelaunch", "unavailable"].includes(token.marketDataStatus)), "every token must expose a market-data status");
+      assert.ok(data.tokens.every((token) => ["onchain", "prelaunch", "unavailable", "deferred"].includes(token.marketDataStatus)), "every token must expose a market-data status");
       assert.ok(data.tokens.every((token) => token.marketDataStatus === "onchain" || (token.price === null && token.change === null && token.fdv === null && token.volume === null && token.liquidity === null)), "unquoted tokens must not expose synthetic DEX market metrics");
-      assert.ok(data.tokens.every((token) => token.marketDataStatus !== "onchain" || (typeof token.price === "number" && token.price > 0 && token.marketDataSource === "DexPaprika")), "on-chain prices must come from DexPaprika");
+      assert.ok(data.tokens.every((token) => token.marketDataStatus !== "onchain" || (typeof token.price === "number" && token.price > 0 && token.marketDataSource === "DexPaprika" && ["full", "price_only"].includes(token.marketDataCoverage))), "on-chain prices must be verified DexPaprika prices with declared coverage");
+      assert.ok(data.tokens.every((token) => token.marketDataStatus !== "deferred" || (token.price === null && token.marketDataCoverage === "not_checked")), "deferred lookups must not expose unverified prices");
+      assert.ok(data.tokens.every((token) => token.marketDataStatus === "onchain" || token.marketDataCoverage === (token.marketDataStatus === "deferred" ? "not_checked" : "none")), "non-onchain coverage must be explicit");
     }
     assert.ok(Number.isInteger(data.page), "page must be an integer");
   });

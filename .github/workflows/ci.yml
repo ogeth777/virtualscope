@@ -42,13 +42,13 @@ jobs:
         run: npm run release:check
       - name: Smoke-test production endpoints (pre-deploy compatibility)
         env:
-          EXPECTED_RELEASE_VERSION: "1.4.0"
+          EXPECTED_RELEASE_VERSION: "1.4.1"
           TEST_WATCHLIST: "0"
           TEST_MARKET_DATA: "0"
         run: npm run smoke
       - name: Test MCP protocol and tool calls
         env:
-          EXPECTED_RELEASE_VERSION: "1.4.0"
+          EXPECTED_RELEASE_VERSION: "1.4.1"
           EXPECTED_MCP_TOOL_COUNT: "7"
           TEST_WATCHLIST: "0"
         run: npm run smoke:mcp
@@ -107,10 +107,10 @@ jobs:
           }
           console.log("Cloudflare accepted the verified VirtualScope module bundle. Script settings, domains and secret bindings were not included in this content-only upload.");
           NODE
-      - name: Verify deployed 1.4.0 endpoints and watchlist flows
+      - name: Verify deployed 1.4.1 endpoints and watchlist flows
         if: steps.credentials.outputs.available == 'true'
         env:
-          EXPECTED_RELEASE_VERSION: "1.4.0"
+          EXPECTED_RELEASE_VERSION: "1.4.1"
           EXPECTED_MCP_TOOL_COUNT: "7"
         run: |
           npm run smoke
