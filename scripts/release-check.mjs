@@ -15,18 +15,19 @@ const [pkgText, registryText, bundle, metadata, handler, entry, wrangler] = awai
 const pkg = JSON.parse(pkgText);
 const registry = JSON.parse(registryText);
 const version = pkg.version;
-
-assert.match(version, /^\\d+\\.\\d+\\.\\d+$/, "package.json must contain a semantic version");
+const versionParts = version.split(".");
+assert.equal(versionParts.length, 3, "package.json must contain a semantic version");
+assert.ok(versionParts.every((part) => /^[0-9]+$/.test(part)), "package.json version must be numeric semver");
 assert.equal(registry.version, version, "server.json must match package.json");
 
 const checks = [
   ["MCP serverInfo in metadata", metadata.includes(`version:"${version}"`)],
   ["OpenAPI version in metadata", metadata.includes(`version:"${version}",description:`)],
   ["health endpoint version", handler.includes(`VirtualScope Cloudflare Worker",version:"${version}"`)],
-  ["SKILL.md version", metadata.includes(`version: ${version}\\n---`)],
+  ["SKILL.md version", metadata.includes("version: " + version + "\\\\n---")],
   ["production bundle version", bundle.includes(`version:"${version}"`)],
   ["source entrypoint adapter import", entry.includes('from "@d3-inc/d3-dna-cloudflare-adapter"')],
-  ["Wrangler source entrypoint", /^main = "src\\/index\\.js"$/m.test(wrangler)],
+  ["Wrangler source entrypoint", wrangler.includes('main = "src/index.js"')],
 ];
 
 for (const [label, passed] of checks) {
