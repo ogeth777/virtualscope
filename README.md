@@ -53,6 +53,55 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - Missing chart candles are not fabricated or interpolated.
 - All public interfaces are read-only. No wallet connection, signing, trading, or transaction broadcast is required.
 
+## Repeatable agent monitoring
+
+Use `monitor_agent_watchlist` when an agent needs to revisit the same projects instead of repeating discovery from scratch.
+
+First call: choose stable project identifiers. Prefer a Virtuals project `uid`, especially before a token contract exists.
+
+```json
+{
+  "items": [
+    { "chain": "BASE", "uid": "<virtuals-project-uuid>" },
+    { "chain": "SOLANA", "uid": "<virtuals-project-uuid>" }
+  ]
+}
+```
+
+Save the response's `baselineForNextRun` in the calling agent's own state. On later runs, send the same `items` and pass that saved array as `baseline`:
+
+```json
+{
+  "items": [
+    { "chain": "BASE", "uid": "<virtuals-project-uuid>" },
+    { "chain": "SOLANA", "uid": "<virtuals-project-uuid>" }
+  ],
+  "baseline": [
+    {
+      "chain": "BASE",
+      "uid": "<virtuals-project-uuid>",
+      "priceUsd": 0.012,
+      "marketCapUsd": 12000000,
+      "volume24hUsd": 340000,
+      "status": "ACTIVE",
+      "tokenAddress": null,
+      "observedAt": "2026-12-26T00:00:00.000Z"
+    }
+  ],
+  "thresholds": {
+    "priceChangePercent": 10,
+    "marketCapChangePercent": 15,
+    "volumeChangePercent": 50
+  }
+}
+```
+
+The example values are illustrative. Thresholds default to 10% for price, 15% for market cap and 50% for 24-hour volume. The result includes current project metrics, percentage changes, threshold alerts, status changes, newly available token contracts and an updated `baselineForNextRun`.
+
+For projects that have not launched a token, keep the stable `uid` in `items`. VirtualScope can then report a newly available token contract without changing the project's watchlist identity.
+
+The calling agent is responsible for retaining the project list and baseline, and for scheduling the next check. VirtualScope does not keep private per-agent watchlists, run background polling, or send notifications. This keeps the public endpoint read-only and avoids sharing one agent's private tracking state with another.
+
 ## Repository layout
 
 - `src/index.js` — maintained Worker entrypoint; wraps the application with the Cloudflare adapter.
