@@ -81,7 +81,7 @@ await run("robots.txt and sitemap", async () => {
   const robots = await (await request("/robots.txt", "text/plain")).response.text();
   assert.match(robots, /Sitemap:\s*https:\/\/virtualscope\.lol\/sitemap\.xml/i);
   const sitemap = await (await request("/sitemap.xml", "application/xml")).response.text();
-  assert.match(sitemap, /<urlset[\s>]/i);
+  assert.match(sitemap, /<(?:urlset|sitemapindex)[\s>]/i);
 });
 
 for (const chain of ["BASE", "SOLANA", "ROBINHOOD"]) {
