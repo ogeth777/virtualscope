@@ -1,0 +1,111 @@
+# VirtualScope
+
+Public, read-only market intelligence for Virtuals Protocol AI-agent projects.
+
+**Production:** https://virtualscope.lol  
+**MCP endpoint:** https://virtualscope.lol/mcp  
+**Agent guide:** https://virtualscope.lol/agents  
+**Agent skill:** https://virtualscope.lol/SKILL.md  
+**REST API:** https://virtualscope.lol/openapi.json
+
+VirtualScope exposes market discovery, project profiles, ranked market pages, and genuine historical token-price candles. The live service runs as a Cloudflare Worker.
+
+## Interfaces
+
+### MCP (Streamable HTTP)
+
+Connect an MCP-compatible client to:
+
+`https://virtualscope.lol/mcp`
+
+The public server is read-only and does not require a VirtualScope account or API key.
+
+Tools:
+- `search_agent_tokens` — search projects by name, ticker, category, role, or description.
+- `list_agent_tokens` — browse ranked market pages.
+- `get_agent_token` — read a project by stable UID or a launched token by contract address.
+- `get_agent_price_history` — retrieve genuine USD-denominated OHLCV candles.
+- `get_market_snapshot` — inspect sampled market aggregates and rankings.
+- `get_site_agent_activity` — inspect service readiness.
+
+### REST
+
+Base URL: `https://virtualscope.lol`
+
+- `GET /api/markets?chain=BASE&page=1`
+- `GET /api/token?chain=BASE&address={tokenAddress}`
+- `GET /api/token?chain=SOLANA&uid={projectUid}`
+- `GET /api/chart?chain=BASE&pool={poolAddress}&address={tokenAddress}&range=7D`
+
+Supported chains: `BASE`, `SOLANA`, `ROBINHOOD`.
+
+See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.json) for request and response schemas.
+
+## Data notes
+
+- Token and project records are sourced from the Virtuals Protocol API.
+- The VIRTUAL reference price uses Coinbase with Kraken fallback.
+- Historical OHLCV is supplied by DexPaprika.
+- Chart requests require both the pool address and target token contract address. The service checks pool metadata to select the correct base/quote side.
+- The protocol's `netVolume24h` value has no documented unit and must be treated as raw data, not USD.
+- Market pages are paginated. A first-page sample is not the whole market.
+- Missing chart candles are not fabricated or interpolated.
+- All public interfaces are read-only. No wallet connection, signing, trading, or transaction broadcast is required.
+
+## Repository layout
+
+- `worker.js` — exact bundled entrypoint currently deployed to Cloudflare Workers.
+- `wrangler.toml` — Worker identity and compatibility configuration.
+- `scripts/smoke-test.mjs` — production endpoint smoke checks.
+- `.github/workflows/ci.yml` — syntax and live smoke checks.
+
+The deployed bundle includes its runtime dependencies. No bundling step is required to run `wrangler deploy`.
+
+## Local development
+
+Requirements: Node.js 20+ and a Cloudflare account with permission to deploy the `virtualscope` Worker.
+
+```bash
+npm install
+npm run check
+npm run smoke
+```
+
+For a local Worker session:
+
+```bash
+npm run dev
+```
+
+Set secrets through Wrangler or the Cloudflare dashboard; never commit secret values:
+
+```bash
+npx wrangler secret put DNA_API_KEY
+npx wrangler secret put DEXPAPRIKA_API_KEY
+```
+
+## Deployment
+
+Review the code and configuration before deploying to production:
+
+```bash
+npm run deploy
+```
+
+The Worker name is `virtualscope`. The production custom domains are managed in Cloudflare and should remain attached to that Worker.
+
+For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then use a reviewed deployment workflow. The included CI workflow does not deploy automatically.
+
+## Production endpoints
+
+- [Health](https://virtualscope.lol/health)
+- [Markets API](https://virtualscope.lol/api/markets?chain=BASE&page=1)
+- [Agent connection guide](https://virtualscope.lol/agents)
+- [MCP manifest](https://virtualscope.lol/mcp.json)
+- [LLM guide](https://virtualscope.lol/llms.txt)
+- [Machine-readable manifest](https://virtualscope.lol/.well-known/virtualscope.json)
+- [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ogeth777%2Fvirtualscope&version=latest)
+
+## License
+
+No license has been assigned to this repository yet. All rights remain with their respective owners.
