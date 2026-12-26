@@ -18,7 +18,7 @@ Connect an MCP-compatible client to:
 
 `https://virtualscope.lol/mcp`
 
-The public server is read-only and does not require a VirtualScope account or API key. For repeat monitoring, keep a stable list of project UIDs or token addresses, save `baselineForNextRun` returned by `monitor_agent_watchlist`, and pass it as `baseline` on the next call. The calling agent stores this state; VirtualScope does not retain private watchlists or send background alerts.
+The public server is read-only and does not require a VirtualScope account or API key. For repeat monitoring, keep a stable list of project UIDs or token addresses, save `baselineForNextRun` returned by `monitor_agent_watchlist`, and pass it as `baseline` on the next call. The calling agent stores this state; VirtualScope does not retain private watchlists or send background alerts. The same workflow is available through the read-only `POST /api/watchlist` REST endpoint.
 
 Tools:
 - `search_agent_tokens` — search projects by name, ticker, category, role, or description.
@@ -37,6 +37,7 @@ Base URL: `https://virtualscope.lol`
 - `GET /api/token?chain=BASE&address={tokenAddress}`
 - `GET /api/token?chain=SOLANA&uid={projectUid}`
 - `GET /api/chart?chain=BASE&pool={poolAddress}&address={tokenAddress}&range=7D`
+- `POST /api/watchlist` — re-check up to 20 projects with optional prior baseline snapshots.
 
 Supported chains: `BASE`, `SOLANA`, `ROBINHOOD`.
 
