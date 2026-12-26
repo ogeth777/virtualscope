@@ -83,7 +83,11 @@ try {
 
   const env = { ...childEnv, VIRTUALSCOPE_BASE_URL: baseUrl };
   await runNodeScript(resolve(root, "scripts/smoke-test.mjs"), env);
-  await runNodeScript(resolve(root, "scripts/mcp-smoke-test.mjs"), env);
+  try {
+    await runNodeScript(resolve(root, "scripts/mcp-smoke-test.mjs"), env);
+  } catch (error) {
+    throw new Error(`${error instanceof Error ? error.message : String(error)}\\nLocal Wrangler logs:\\n${workerLogs}`);
+  }
   console.log("PASS modular Worker local REST and MCP runtime checks");
 } finally {
   if (worker.exitCode === null) {
