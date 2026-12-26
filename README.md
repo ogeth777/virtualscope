@@ -58,6 +58,7 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - `wrangler.toml` — Worker identity and compatibility configuration.
 - `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
 - `scripts/mcp-smoke-test.mjs` — live MCP initialization, discovery, and tool-call checks.
+- `scripts/release-check.mjs` — local package, Registry, API, health, and skill version consistency.
 - `.github/workflows/ci.yml` — syntax and live smoke checks.
 - `server.json` — official MCP Registry metadata.
 - `.github/workflows/publish-mcp.yml` — manually approved, OIDC-based MCP Registry publishing.
@@ -71,6 +72,7 @@ Requirements: Node.js 20+ and a Cloudflare account with permission to deploy the
 ```bash
 npm install
 npm run check
+npm run release:check
 npm run smoke
 npm run smoke:mcp
 ```
