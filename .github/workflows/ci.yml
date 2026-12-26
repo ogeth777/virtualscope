@@ -28,7 +28,14 @@ jobs:
       - name: Check modular Worker source syntax
         run: npm run check
       - name: Bundle source with Wrangler (dry run)
-        run: npm run build
+        run: npm run build -- --outdir=dist
+      - name: Upload verified Worker bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtualscope-worker-bundle
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
       - name: Test modular Worker in local runtime
         run: npm run smoke:local
       - name: Verify release version consistency
