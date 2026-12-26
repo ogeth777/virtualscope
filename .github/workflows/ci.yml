@@ -27,3 +27,5 @@ jobs:
         run: npm run check
       - name: Smoke-test production endpoints
         run: npm run smoke
+      - name: Test MCP protocol and tool calls
+        run: npm run smoke:mcp

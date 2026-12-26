@@ -30,6 +30,7 @@ async function run(name, fn) {
 await run("health endpoint", async () => {
   const data = await json("/health");
   assert.equal(data.status, "ok");
+  assert.equal(data.version, "1.3.1");
 });
 
 await run("homepage", async () => {
@@ -48,6 +49,7 @@ await run("agent skill", async () => {
   const { response } = await request("/SKILL.md", "text/markdown");
   const text = await response.text();
   assert.match(text, /name: virtualscope/);
+  assert.match(text, /^version: 1\\.3\\.1$/m);
 });
 
 await run("LLM guide", async () => {
@@ -71,6 +73,7 @@ await run("machine-readable agent manifest", async () => {
 await run("OpenAPI 3.1 specification", async () => {
   const data = await json("/openapi.json");
   assert.equal(data.openapi, "3.1.0");
+  assert.equal(data.info?.version, "1.3.1");
   assert.ok(data.paths["/api/markets"]);
   assert.ok(data.paths["/api/token"]);
   assert.ok(data.paths["/api/chart"]);

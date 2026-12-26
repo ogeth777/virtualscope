@@ -56,7 +56,8 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 
 - `worker.js` — exact bundled entrypoint currently deployed to Cloudflare Workers.
 - `wrangler.toml` — Worker identity and compatibility configuration.
-- `scripts/smoke-test.mjs` — production endpoint smoke checks.
+- `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
+- `scripts/mcp-smoke-test.mjs` — live MCP initialization, discovery, and tool-call checks.
 - `.github/workflows/ci.yml` — syntax and live smoke checks.
 - `server.json` — official MCP Registry metadata.
 - `.github/workflows/publish-mcp.yml` — manually approved, OIDC-based MCP Registry publishing.
@@ -71,6 +72,7 @@ Requirements: Node.js 20+ and a Cloudflare account with permission to deploy the
 npm install
 npm run check
 npm run smoke
+npm run smoke:mcp
 ```
 
 For a local Worker session:
