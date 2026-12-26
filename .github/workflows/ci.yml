@@ -40,10 +40,11 @@ jobs:
         run: npm run smoke:local
       - name: Verify release version consistency
         run: npm run release:check
-      - name: Smoke-test production endpoints
+      - name: Smoke-test production endpoints (pre-deploy compatibility)
         env:
           EXPECTED_RELEASE_VERSION: "1.4.0"
           TEST_WATCHLIST: "0"
+          TEST_MARKET_DATA: "0"
         run: npm run smoke
       - name: Test MCP protocol and tool calls
         env:
