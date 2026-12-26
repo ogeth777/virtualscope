@@ -1,0 +1,8 @@
+name = "virtualscope"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+workers_dev = true
+preview_urls = false
+
+# The production custom domains (virtualscope.lol and www.virtualscope.lol)
+# are managed in the Cloudflare dashboard and remain attached to this Worker.

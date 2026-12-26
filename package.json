@@ -1,0 +1,16 @@
+{
+  "name": "virtualscope",
+  "version": "1.3.0",
+  "private": false,
+  "type": "module",
+  "description": "Read-only market intelligence and MCP server for Virtuals Protocol AI-agent projects.",
+  "scripts": {
+    "check": "node --check worker.js",
+    "smoke": "node scripts/smoke-test.mjs",
+    "dev": "npx --yes wrangler dev",
+    "deploy": "npx --yes wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
