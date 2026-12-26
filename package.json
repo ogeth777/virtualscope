@@ -3,7 +3,7 @@
   "version": "1.4.0",
   "private": false,
   "type": "module",
-  "description": "Read-only market intelligence and MCP server for Virtuals Protocol AI-agent projects.",
+  "description": "Read-only market intelligence, repeatable watchlist monitoring and MCP tools for Virtuals Protocol AI-agent projects.",
   "scripts": {
     "check": "node --check src/index.js && node --check src/handler.js && node --check src/mcp.js && node --check src/metadata.js && node --check src/ui.js && node --check src/services/index.js && node --check src/services/analytics.js && node --check src/services/chart.js && node --check src/services/market.js && node --check src/services/watchlist.js",
     "release:check": "node scripts/release-check.mjs",
