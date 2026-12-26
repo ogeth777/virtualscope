@@ -58,6 +58,8 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - `wrangler.toml` — Worker identity and compatibility configuration.
 - `scripts/smoke-test.mjs` — production endpoint smoke checks.
 - `.github/workflows/ci.yml` — syntax and live smoke checks.
+- `server.json` — official MCP Registry metadata.
+- `.github/workflows/publish-mcp.yml` — manually approved, OIDC-based MCP Registry publishing.
 
 The deployed bundle includes its runtime dependencies. No bundling step is required to run `wrangler deploy`.
 
