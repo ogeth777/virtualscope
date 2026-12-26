@@ -130,7 +130,8 @@ await run("robots.txt and sitemap", async () => {
   assert.match(sitemap, /<(?:urlset|sitemapindex)[\s>]/i);
 });
 
-for (const chain of ["BASE", "SOLANA", "ROBINHOOD"]) {
+if (process.env.TEST_MARKETS !== "0") {
+  for (const chain of ["BASE", "SOLANA", "ROBINHOOD"]) {
   await run(`market API: ${chain}`, async () => {
     const data = await json(`/api/markets?chain=${chain}&page=1`);
     assert.equal(data.chain, chain);
@@ -144,6 +145,10 @@ for (const chain of ["BASE", "SOLANA", "ROBINHOOD"]) {
     }
     assert.ok(Number.isInteger(data.page), "page must be an integer");
   });
+}
+
+} else {
+  console.log("SKIP market API checks (TEST_MARKETS=0)");
 }
 
 console.log(`\n${checks.length} smoke checks passed against ${baseUrl}`);
