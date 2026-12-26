@@ -68,7 +68,7 @@ try {
       const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(1_000) });
       if (response.ok) {
         const body = await response.json();
-        assert.equal(body.version, "1.3.1");
+        assert.equal(body.version, process.env.EXPECTED_RELEASE_VERSION || "1.4.0");
         ready = true;
         break;
       }
