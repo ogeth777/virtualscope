@@ -11,7 +11,8 @@
     "smoke": "node scripts/smoke-test.mjs",
     "smoke:mcp": "node scripts/mcp-smoke-test.mjs",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "smoke:local": "node scripts/local-smoke.mjs"
   },
   "engines": {
     "node": ">=22.19.0"

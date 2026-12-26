@@ -63,7 +63,8 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - `worker.js` — exact `1.3.1` production bundle snapshot retained for deployment comparison.
 - `wrangler.toml` — Worker build, compatibility and observability configuration.
 - `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
-- `scripts/mcp-smoke-test.mjs` — live MCP initialization, discovery, and tool-call checks.
+- `scripts/mcp-smoke-test.mjs` — MCP initialization, discovery, and tool-call checks.
+- `scripts/local-smoke.mjs` — starts the modular Worker locally and runs REST and MCP smoke tests against it.
 - `scripts/release-check.mjs` — local package, Registry, API, health, and skill version consistency.
 - `.github/workflows/ci.yml` — syntax and live smoke checks.
 - `server.json` — official MCP Registry metadata.
@@ -79,6 +80,7 @@ Requirements: Node.js 22.19+ and npm. A Cloudflare account with permission to de
 npm install
 npm run check
 npm run build
+npm run smoke:local
 npm run release:check
 npm run smoke
 npm run smoke:mcp
