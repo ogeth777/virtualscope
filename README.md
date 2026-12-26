@@ -18,7 +18,7 @@ Connect an MCP-compatible client to:
 
 `https://virtualscope.lol/mcp`
 
-The public server is read-only and does not require a VirtualScope account or API key.
+The public server is read-only and does not require a VirtualScope account or API key. For repeat monitoring, keep a stable list of project UIDs or token addresses, save `baselineForNextRun` returned by `monitor_agent_watchlist`, and pass it as `baseline` on the next call. The calling agent stores this state; VirtualScope does not retain private watchlists or send background alerts.
 
 Tools:
 - `search_agent_tokens` — search projects by name, ticker, category, role, or description.
@@ -26,6 +26,7 @@ Tools:
 - `get_agent_token` — read a project by stable UID or a launched token by contract address.
 - `get_agent_price_history` — retrieve genuine USD-denominated OHLCV candles.
 - `get_market_snapshot` — inspect sampled market aggregates and rankings.
+- `monitor_agent_watchlist` — re-check up to 20 saved projects, compare with a caller-supplied prior snapshot, and return threshold alerts.
 - `get_site_agent_activity` — inspect service readiness.
 
 ### REST
@@ -60,7 +61,7 @@ See the published [OpenAPI 3.1 specification](https://virtualscope.lol/openapi.j
 - `src/metadata.js` — OpenAPI, MCP tool definitions and agent documentation.
 - `src/ui.js` — browser application source and styles.
 - `src/services/` — market, chart and supporting data services.
-- `worker.js` — exact `1.3.1` production bundle snapshot retained for deployment comparison.
+- `worker.js` — exact `1.3.1` production bundle snapshot retained for deployment comparison; the modular source is now `1.4.0` and awaits the production cutover.
 - `wrangler.toml` — Worker build, compatibility and observability configuration.
 - `scripts/smoke-test.mjs` — production endpoint and release-consistency checks.
 - `scripts/mcp-smoke-test.mjs` — MCP initialization, discovery, and tool-call checks.
