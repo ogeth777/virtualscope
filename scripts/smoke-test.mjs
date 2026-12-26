@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 const baseUrl = (process.env.VIRTUALSCOPE_BASE_URL || "https://virtualscope.lol").replace(/\/$/, "");
 const timeoutMs = 20_000;
+const expectedVersion = process.env.EXPECTED_RELEASE_VERSION || "1.4.0";
 
 async function request(path, expectedType) {
   const response = await fetch(new URL(path, baseUrl), {
@@ -30,7 +31,7 @@ async function run(name, fn) {
 await run("health endpoint", async () => {
   const data = await json("/health");
   assert.equal(data.status, "ok");
-  assert.equal(data.version, "1.3.1");
+  assert.equal(data.version, expectedVersion);
 });
 
 await run("homepage", async () => {
@@ -73,7 +74,7 @@ await run("machine-readable agent manifest", async () => {
 await run("OpenAPI 3.1 specification", async () => {
   const data = await json("/openapi.json");
   assert.equal(data.openapi, "3.1.0");
-  assert.equal(data.info?.version, "1.3.1");
+  assert.equal(data.info?.version, expectedVersion);
   assert.ok(data.paths["/api/markets"]);
   assert.ok(data.paths["/api/token"]);
   assert.ok(data.paths["/api/chart"]);
