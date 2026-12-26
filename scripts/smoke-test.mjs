@@ -54,6 +54,39 @@ await run("agent skill", async () => {
   assert.ok(text.includes(`version: ${expectedVersion}\n---`));
 });
 
+if (process.env.TEST_WATCHLIST !== "0") {
+  await run("REST watchlist returns next-run baseline and lifecycle alerts", async () => {
+    const page = await json("/api/markets?chain=BASE&page=1");
+    const token = page.tokens?.[0];
+    assert.ok(token, "market API did not return a token for the watchlist test");
+    const identity = token.uid
+      ? { chain: token.chain, uid: token.uid }
+      : { chain: token.chain, address: token.address };
+    assert.ok(identity.uid || identity.address, "sample token has no stable UID or address");
+    const baseline = [{
+      ...identity,
+      priceUsd: Number(token.price) > 0 ? Number(token.price) / 2 : 1,
+      marketCapUsd: Number(token.marketCap) > 0 ? Number(token.marketCap) / 2 : 1,
+      volume24hUsd: Number(token.volume) > 0 ? Number(token.volume) / 2 : 1,
+      status: "CI_PREVIOUS_STATUS",
+      tokenAddress: null,
+      observedAt: new Date(Date.now() - 60_000).toISOString(),
+    }];
+    const response = await fetch(new URL("/api/watchlist", baseUrl), {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "VirtualScope-smoke-test/1.0" },
+      body: JSON.stringify({ items: [identity], baseline, thresholds: { priceChangePercent: 1, marketCapChangePercent: 1, volumeChangePercent: 1 } }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.equal(data.successful, 1);
+    assert.ok(data.items[0].changes);
+    assert.ok(data.items[0].alerts.some((alert) => alert.metric === "status"));
+    assert.equal(data.baselineForNextRun.length, 1);
+  });
+}
+
 await run("LLM guide", async () => {
   const { response } = await request("/llms.txt", "text/plain");
   const text = await response.text();
@@ -78,7 +111,7 @@ await run("OpenAPI 3.1 specification", async () => {
   assert.equal(data.info?.version, expectedVersion);
   assert.ok(data.paths["/api/markets"]);
   assert.ok(data.paths["/api/token"]);
-  assert.ok(data.paths["/api/chart"]);
+  assert.ok(data.paths["/api/chart"]);\n  assert.ok(data.paths["/api/watchlist"]?.post);
   assert.ok(data.components.schemas.TokenRecord);
 });
 
