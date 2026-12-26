@@ -44,7 +44,7 @@ await run("agent guide", async () => {
   const { response } = await request("/agents", "text/html");
   const html = await response.text();
   assert.match(html, /https:\/\/virtualscope\.lol\/mcp/);
-  assert.match(html, /monitor_agent_watchlist/);
+  if (process.env.TEST_WATCHLIST !== "0") assert.match(html, /monitor_agent_watchlist/);
 });
 
 await run("agent skill", async () => {
@@ -84,6 +84,8 @@ if (process.env.TEST_WATCHLIST !== "0") {
     assert.ok(data.items[0].changes);
     assert.ok(data.items[0].alerts.some((alert) => alert.metric === "status"));
     assert.equal(data.baselineForNextRun.length, 1);
+    const invalid = await fetch(new URL("/api/watchlist", baseUrl), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [] }), signal: AbortSignal.timeout(timeoutMs) });
+    assert.equal(invalid.status, 400);
   });
 }
 
