@@ -45,6 +45,7 @@ jobs:
           EXPECTED_RELEASE_VERSION: "1.4.1"
           TEST_WATCHLIST: "0"
           TEST_MARKET_DATA: "0"
+          TEST_MARKETS: "0"
         run: npm run smoke
       - name: Test MCP protocol and tool calls
         env:
